@@ -38,3 +38,7 @@ Core logic lives in whynote-core (pure TS, no DOM); the Obsidian plugin (whynote
 - [x] 8. Add adr-tools import/export; verify a sample adr-tools file round-trips
 - [x] 9. Write the README: install, run CLI/web UI, and how to wrap whynote-core as an Obsidian plugin
 - [x] 10. Scaffold the Obsidian plugin package importing whynote-core; verify it builds and loads in a test vault
+- [ ] 11. Fix README library import to 'whynote-core' and make plugin import the public entry point instead of deep dist paths
+- [ ] 12. Handle missing note IDs in show/copy with a friendly 'note not found' error instead of raw ENOENT
+- [ ] 13. Make 'whynote list' show staleness badges/reasons and remove the dead stale variable
+- [ ] 14. Clarify web command's root/cwd reporting and add per-command --help output
