@@ -8,3 +8,4 @@ export * from './model.js';
 export * from './storage.js';
 export * from './staleness.js';
 export * from './snippet.js';
+export * from './web.js';

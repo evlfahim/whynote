@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhyNote</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>WhyNote</h1>
+  <p class="tagline">Local-first why-notes for code decisions</p>
+</header>
+<main>
+  <section class="filters">
+    <label>Status <select id="f-status"><option value="">all</option><option>active</option><option>superseded</option><option>deprecated</option><option>draft</option></select></label>
+    <label>Owner <input id="f-owner" type="text" placeholder="all owners"></label>
+    <label><input id="f-stale" type="checkbox"> stale only</label>
+    <span id="count" class="count"></span>
+  </section>
+  <section id="list" class="list"></section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

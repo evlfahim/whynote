@@ -6,6 +6,7 @@ import { parseWhyNote, type WhyNote } from './model.js';
 import { filterStale } from './staleness.js';
 import { formatSnippet } from './snippet.js';
 import { readNote } from './storage.js';
+import { startWeb } from './web.js';
 
 const args = process.argv.slice(2);
 
@@ -19,6 +20,7 @@ Usage:
   whynote stale [--threshold N] [--previous-owner O] [--issue-status S]
   whynote show <id>
   whynote copy <id> [--format markdown|plain]
+  whynote web [--port N]              Serve local web UI on localhost
   whynote --version
 `);
   process.exit(args[0] ? 1 : 0);
@@ -126,6 +128,16 @@ async function cmdCopy(argv: string[]) {
   process.stdout.write(formatSnippet(note, format) + '\n');
 }
 
+async function cmdWeb(argv: string[]) {
+  const { flags } = parseFlags(argv);
+  const port = typeof flags.port === 'string' ? Number(flags.port) : 4173;
+  const server = await startWeb(process.cwd(), port);
+  const addr = server.address();
+  const p = typeof addr === 'object' && addr ? addr.port : port;
+  console.log(`whynote web UI: http://127.0.0.1:${p}/`);
+  console.log('Press Ctrl+C to stop.');
+}
+
 async function main() {
   const cmd = args[0];
   if (!cmd || cmd === '--help' || cmd === '-h') return usage();
@@ -136,6 +148,7 @@ async function main() {
   if (cmd === 'stale') return cmdStale(args.slice(1));
   if (cmd === 'show') return cmdShow(args.slice(1));
   if (cmd === 'copy') return cmdCopy(args.slice(1));
+  if (cmd === 'web') return cmdWeb(args.slice(1));
   console.error(`unknown command: ${cmd}`);
   usage();
 }
