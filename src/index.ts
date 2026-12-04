@@ -6,3 +6,4 @@ export function greet(name: string): string {
 
 export * from './model.js';
 export * from './storage.js';
+export * from './staleness.js';
