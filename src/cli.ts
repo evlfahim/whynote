@@ -7,6 +7,8 @@ import { filterStale } from './staleness.js';
 import { formatSnippet } from './snippet.js';
 import { readNote } from './storage.js';
 import { startWeb } from './web.js';
+import { parseAdrFile, serializeAdr } from './adr.js';
+import { promises as fs } from 'node:fs';
 
 const args = process.argv.slice(2);
 
@@ -21,6 +23,8 @@ Usage:
   whynote show <id>
   whynote copy <id> [--format markdown|plain]
   whynote web [--port N]              Serve local web UI on localhost
+  whynote import <file.md>            Import an adr-tools markdown file into .whynote/notes/
+  whynote export <id> [--out FILE]    Export a note as an adr-tools markdown file
   whynote --version
 `);
   process.exit(args[0] ? 1 : 0);
@@ -138,6 +142,27 @@ async function cmdWeb(argv: string[]) {
   console.log('Press Ctrl+C to stop.');
 }
 
+async function cmdImport(argv: string[]) {
+  const { positional } = parseFlags(argv);
+  const file = positional[0];
+  if (!file) { console.error('error: import requires <file.md>'); process.exit(1); }
+  const content = await fs.readFile(file!, 'utf8');
+  const note = parseAdrFile(content);
+  const note2 = parseWhyNote(note);
+  const out = await writeNote(process.cwd(), note2);
+  console.log(`imported ${note2.id} -> ${path.relative(process.cwd(), out)}`);
+}
+
+async function cmdExport(argv: string[]) {
+  const { positional, flags } = parseFlags(argv);
+  const id = positional[0];
+  if (!id) { console.error('error: export requires <id>'); process.exit(1); }
+  const note = await readNote(process.cwd(), id!);
+  const out = typeof flags.out === 'string' ? flags.out : `${id}.adr.md`;
+  await fs.writeFile(out, serializeAdr(note), 'utf8');
+  console.log(`exported ${id} -> ${out}`);
+}
+
 async function main() {
   const cmd = args[0];
   if (!cmd || cmd === '--help' || cmd === '-h') return usage();
@@ -149,6 +174,8 @@ async function main() {
   if (cmd === 'show') return cmdShow(args.slice(1));
   if (cmd === 'copy') return cmdCopy(args.slice(1));
   if (cmd === 'web') return cmdWeb(args.slice(1));
+  if (cmd === 'import') return cmdImport(args.slice(1));
+  if (cmd === 'export') return cmdExport(args.slice(1));
   console.error(`unknown command: ${cmd}`);
   usage();
 }
