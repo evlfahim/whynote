@@ -36,7 +36,14 @@ export function parseNoteFile(content: string): WhyNote {
 }
 
 export async function readNote(root: string, id: string): Promise<WhyNote> {
-  const content = await fs.readFile(noteFilePath(root, id), 'utf8');
+  const file = noteFilePath(root, id);
+  let content: string;
+  try {
+    content = await fs.readFile(file, 'utf8');
+  } catch (err: any) {
+    if (err?.code === 'ENOENT') throw new Error(`note not found: ${id}`);
+    throw err;
+  }
   return parseNoteFile(content);
 }
 

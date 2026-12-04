@@ -57,4 +57,7 @@ describe('storage', () => {
   it('parseNoteFile throws on missing frontmatter', () => {
     expect(() => parseNoteFile('no frontmatter')).toThrow();
   });
+  it('readNote throws friendly error for missing id', async () => {
+    await expect(readNote(dir, 'nope')).rejects.toThrow('note not found: nope');
+  });
 });
