@@ -40,5 +40,5 @@ Core logic lives in whynote-core (pure TS, no DOM); the Obsidian plugin (whynote
 - [x] 10. Scaffold the Obsidian plugin package importing whynote-core; verify it builds and loads in a test vault
 - [x] 11. Fix README library import to 'whynote-core' and make plugin import the public entry point instead of deep dist paths
 - [x] 12. Handle missing note IDs in show/copy with a friendly 'note not found' error instead of raw ENOENT
-- [ ] 13. Make 'whynote list' show staleness badges/reasons and remove the dead stale variable
+- [x] 13. Make 'whynote list' show staleness badges/reasons and remove the dead stale variable
 - [ ] 14. Clarify web command's root/cwd reporting and add per-command --help output

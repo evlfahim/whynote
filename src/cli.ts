@@ -3,7 +3,7 @@ import path from 'node:path';
 import { VERSION } from './index.js';
 import { initStorage, writeNote, listNotes, notesDir } from './storage.js';
 import { parseWhyNote, type WhyNote } from './model.js';
-import { filterStale } from './staleness.js';
+import { filterStale, checkStaleness } from './staleness.js';
 import { formatSnippet } from './snippet.js';
 import { readNote } from './storage.js';
 import { startWeb } from './web.js';
@@ -92,8 +92,10 @@ async function cmdList(argv: string[]) {
   if (typeof flags.owner === 'string') notes = notes.filter(n => n.owner === flags.owner);
   if (notes.length === 0) { console.log('(no notes)'); return; }
   for (const n of notes) {
-    const stale = '';
-    console.log(`${n.id}\t[${n.status}]\t${n.title}\t(owner: ${n.owner}, ${n.date})${stale}`);
+    const res = checkStaleness(n);
+    const badge = res.stale ? 'STALE' : 'fresh';
+    const reasons = res.stale ? ` (${res.reasons.join('; ')})` : '';
+    console.log(`${n.id}\t[${n.status}]\t${n.title}\t(owner: ${n.owner}, ${n.date}, ${res.ageDays}d)\t${badge}${reasons}`);
   }
   console.log(`\n${notes.length} note(s)`);
 }
