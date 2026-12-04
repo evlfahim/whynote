@@ -1,8 +1,32 @@
 # WhyNote
 
-Local-first why-note tool for code decisions. Every decision keeps its **choice, diff/commit, issue, owner, date and status** linked together — and stale notes are surfaced with one-click copy, so the *why* never drifts from the evidence.
+A local-first why-note tool that keeps every code decision linked to its choice, diff, issue and owner — and surfaces stale notes with one-click copy, so the *why* never drifts from the evidence.
 
-Better than plain ADRs: evidence stays attached, staleness is detected, and snippets are copy-ready for PRs and docs.
+![WhyNote desktop UI](docs/screenshots/desktop.png)
+
+![WhyNote mobile UI](docs/screenshots/mobile.png)
+
+## Why it's better than the alternatives
+
+| Tool | Evidence links | Staleness detection | Copy-ready snippets | Local web UI |
+| --- | --- | --- | --- | --- |
+| npryce/adr-tools | ✗ (plain markdown) | ✗ | ✗ | ✗ |
+| adr/madr | ✗ (minimal format) | ✗ | ✗ | ✗ |
+| phodal/adr | ✗ (PM reports) | ✗ | ✗ | ✗ |
+| marouni/adr | ✗ (minimal CLI) | ✗ | ✗ | ✗ |
+| uber/ADR | ✗ (security-focused) | ✗ | ✗ | ✗ |
+| **WhyNote** | ✓ choice, diff/commit, issue, owner, date, status | ✓ age threshold, owner change, issue closed | ✓ markdown/plain one-click copy | ✓ browse, filter, copy |
+
+## Features
+
+- Local-first markdown storage in `.whynote/` — zero external services
+- Each note links: choice, diff/commit, issue URL, owner, date, status, tags
+- Staleness detection: age threshold, owner change, linked issue closed/stale
+- One-click copy of a decision snippet (markdown or plain text) for PRs and docs
+- CLI: `init`, `add`, `list`, `stale`, `show`, `copy`, `import`, `export`, `web`
+- Local web UI (no build-heavy stack) to browse, filter and copy notes
+- Import/export compatible with adr-tools markdown files
+- Core logic as a separate library (`whynote-core`) so it can be wrapped as an Obsidian plugin
 
 ## Install
 
@@ -13,7 +37,9 @@ npm run build
 
 This builds the CLI (`dist/cli.js`, exposed as the `whynote` bin) and the library (`dist/index.js`).
 
-## CLI
+## Run
+
+### CLI
 
 ```bash
 whynote init                                   # create .whynote/notes/ in the current directory
@@ -31,21 +57,25 @@ whynote export <id> [--out FILE]               # export a note as adr-tools mark
 
 Notes live in `.whynote/notes/*.md` as markdown with YAML frontmatter (choice, diff, issue, owner, date, status, tags) plus a free-form body.
 
-## Local web UI
+### Local web UI
 
 ```bash
 whynote web [--port 4173] [--root DIR]
 ```
 
-Prints the resolved root directory and the URL before serving. Use `--root DIR` to serve notes from a directory other than the current working directory.
+Serves a dependency-free local UI on localhost: browse notes as cards, filter by status/owner/stale-only, see staleness badges and reasons, and one-click copy (markdown or plain text) or show. Every command supports `--help`.
 
-Every command supports `--help` (e.g. `whynote web --help`).
+## Tests
 
-Serves a dependency-free local UI on localhost: browse notes as cards, filter by status/owner/stale-only, see staleness badges and reasons, and one-click copy (markdown or plain text) or show.
+```bash
+npm test          # vitest
+npm run build     # tsc
+npm run typecheck
+```
 
 ## Library (whynote-core)
 
-The core logic is a pure TypeScript library with no DOM/Node-only assumptions beyond the storage layer:
+The core logic is a pure TypeScript library with no DOM dependency:
 
 ```ts
 import {
@@ -60,7 +90,7 @@ import {
 - `formatSnippet(note, 'markdown' | 'plain')` — copy-ready snippet
 - `parseAdrFile(content)` / `serializeAdr(note)` — adr-tools import/export
 
-## Wrapping as an Obsidian plugin
+## Becoming an Obsidian plugin
 
 `whynote-core` is pure TS with no DOM dependency, so it can be imported directly by an Obsidian plugin. A working reference implementation lives in [`obsidian-plugin/`](obsidian-plugin/) (package `whynote-obsidian`):
 
@@ -80,14 +110,6 @@ const snippet = formatSnippet(notes[0], 'markdown');
 ```
 
 Build the plugin with `npm run build` (esbuild bundle) and load it in a vault by copying `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/whynote/`.
-
-## Development
-
-```bash
-npm test          # vitest
-npm run build     # tsc
-npm run typecheck
-```
 
 ## License
 
