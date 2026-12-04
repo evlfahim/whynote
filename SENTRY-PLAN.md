@@ -33,7 +33,7 @@ Core logic lives in whynote-core (pure TS, no DOM); the Obsidian plugin (whynote
 - [x] 3. Implement local storage: read/write .whynote/notes/*.md with frontmatter; add round-trip tests
 - [x] 4. Implement CLI init/add/list commands; verify with a sample note via CLI output
 - [x] 5. Implement staleness engine (age threshold, owner change, issue closed) with unit tests over fixture notes
-- [ ] 6. Add CLI stale/show/copy commands; verify copy output matches the note snippet
+- [x] 6. Add CLI stale/show/copy commands; verify copy output matches the note snippet
 - [ ] 7. Build the local web UI (browse, filter by status/owner, stale badge, one-click copy button); verify it serves on localhost
 - [ ] 8. Add adr-tools import/export; verify a sample adr-tools file round-trips
 - [ ] 9. Write the README: install, run CLI/web UI, and how to wrap whynote-core as an Obsidian plugin

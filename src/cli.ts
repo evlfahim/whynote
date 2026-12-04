@@ -3,6 +3,9 @@ import path from 'node:path';
 import { VERSION } from './index.js';
 import { initStorage, writeNote, listNotes, notesDir } from './storage.js';
 import { parseWhyNote, type WhyNote } from './model.js';
+import { filterStale } from './staleness.js';
+import { formatSnippet } from './snippet.js';
+import { readNote } from './storage.js';
 
 const args = process.argv.slice(2);
 
@@ -13,6 +16,9 @@ Usage:
   whynote init                      Initialize .whynote/ in the current directory
   whynote add --title T --choice C --owner O [--id ID] [--diff D] [--issue U] [--date YYYY-MM-DD] [--status S] [--tags a,b] [--body B]
   whynote list [--status S] [--owner O]
+  whynote stale [--threshold N] [--previous-owner O] [--issue-status S]
+  whynote show <id>
+  whynote copy <id> [--format markdown|plain]
   whynote --version
 `);
   process.exit(args[0] ? 1 : 0);
@@ -86,6 +92,40 @@ async function cmdList(argv: string[]) {
   console.log(`\n${notes.length} note(s)`);
 }
 
+async function cmdStale(argv: string[]) {
+  const { flags } = parseFlags(argv);
+  const notes = await listNotes(process.cwd());
+  const opts: any = {};
+  if (typeof flags.threshold === 'string') opts.ageThresholdDays = Number(flags.threshold);
+  if (typeof flags['previous-owner'] === 'string') opts.previousOwner = flags['previous-owner'];
+  if (typeof flags['issue-status'] === 'string') opts.issueStatus = flags['issue-status'];
+  const stale = filterStale(notes, opts);
+  if (stale.length === 0) { console.log('(no stale notes)'); return; }
+  for (const { note, result } of stale) {
+    console.log(`${note.id}\t[${note.status}]\t${note.title}`);
+    for (const r of result.reasons) console.log(`  - ${r}`);
+  }
+  console.log(`\n${stale.length} stale note(s)`);
+}
+
+async function cmdShow(argv: string[]) {
+  const { positional } = parseFlags(argv);
+  const id = positional[0];
+  if (!id) { console.error('error: show requires <id>'); process.exit(1); }
+  const note = await readNote(process.cwd(), id!);
+  console.log(formatSnippet(note, 'markdown'));
+}
+
+async function cmdCopy(argv: string[]) {
+  const { positional, flags } = parseFlags(argv);
+  const id = positional[0];
+  if (!id) { console.error('error: copy requires <id>'); process.exit(1); }
+  const format = (typeof flags.format === 'string' ? flags.format : 'markdown') as 'markdown' | 'plain';
+  if (format !== 'markdown' && format !== 'plain') { console.error('error: --format must be markdown or plain'); process.exit(1); }
+  const note = await readNote(process.cwd(), id!);
+  process.stdout.write(formatSnippet(note, format) + '\n');
+}
+
 async function main() {
   const cmd = args[0];
   if (!cmd || cmd === '--help' || cmd === '-h') return usage();
@@ -93,6 +133,9 @@ async function main() {
   if (cmd === 'init') return cmdInit();
   if (cmd === 'add') return cmdAdd(args.slice(1));
   if (cmd === 'list') return cmdList(args.slice(1));
+  if (cmd === 'stale') return cmdStale(args.slice(1));
+  if (cmd === 'show') return cmdShow(args.slice(1));
+  if (cmd === 'copy') return cmdCopy(args.slice(1));
   console.error(`unknown command: ${cmd}`);
   usage();
 }
