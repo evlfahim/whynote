@@ -1,5 +1,5 @@
 {
-  "name": "whynote",
+  "name": "whynote-core",
   "version": "0.1.0",
   "description": "Local-first why-note tool for code decisions",
   "type": "module",

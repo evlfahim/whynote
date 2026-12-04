@@ -58,22 +58,24 @@ import {
 
 ## Wrapping as an Obsidian plugin
 
-`whynote-core` is pure TS with no DOM dependency, so it can be imported directly by an Obsidian plugin:
+`whynote-core` is pure TS with no DOM dependency, so it can be imported directly by an Obsidian plugin. A working reference implementation lives in [`obsidian-plugin/`](obsidian-plugin/) (package `whynote-obsidian`):
 
-1. Add `whynote` (or the `whynote-core` package) as a dependency of the plugin.
-2. In the plugin's `main.ts`, import the core and point it at the vault's `.whynote/` directory.
-3. Render notes/staleness in a sidebar view (e.g. a `ItemView`) and register commands in the command palette (e.g. "Copy decision snippet", "Show stale notes").
+1. Add `whynote-core` as a dependency of the plugin.
+2. In the plugin's `main.ts`, import the core and point it at the vault's `.whynote/` directory (`vault.adapter.basePath`).
+3. Render notes/staleness in a sidebar view (e.g. an `ItemView`) and register commands in the command palette (e.g. "Copy decision snippet", "Show stale notes").
 4. Reuse the same storage and copy logic — no separate data model.
 
 Example sketch:
 
 ```ts
-import { listNotes, filterStale, formatSnippet } from 'whynote';
+import { listNotes, checkStaleness, formatSnippet } from 'whynote-core';
 
 const notes = await listNotes(vault.adapter.basePath);
-const stale = filterStale(notes, { thresholdDays: 90 });
+const stale = notes.filter(n => checkStaleness(n).stale);
 const snippet = formatSnippet(notes[0], 'markdown');
 ```
+
+Build the plugin with `npm run build` (esbuild bundle) and load it in a vault by copying `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/whynote/`.
 
 ## Development
 

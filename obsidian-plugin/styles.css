@@ -1,0 +1,10 @@
+.whynote-view { padding: 8px; font-size: 13px; }
+.whynote-header h3 { margin: 0 0 8px; font-size: 14px; }
+.whynote-card { border: 1px solid var(--background-modifier-border); border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+.whynote-title { font-weight: 600; margin-bottom: 4px; }
+.whynote-meta { color: var(--text-muted); font-size: 11px; margin-bottom: 4px; }
+.whynote-badge { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 8px; margin-bottom: 4px; }
+.whynote-badge.stale { background: var(--background-modifier-error); color: var(--text-error); }
+.whynote-badge.ok { background: var(--background-modifier-success); color: var(--text-success); }
+.whynote-reasons { color: var(--text-muted); font-size: 11px; margin-bottom: 4px; }
+.whynote-card button { width: 100%; }

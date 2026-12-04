@@ -1,0 +1,8 @@
+{
+  "id": "whynote",
+  "name": "WhyNote",
+  "version": "0.1.0",
+  "description": "Local-first why-notes for code decisions: choice, diff, issue, owner, staleness and one-click copy.",
+  "author": "whynote",
+  "isDesktopOnly": true
+}

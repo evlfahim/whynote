@@ -37,4 +37,4 @@ Core logic lives in whynote-core (pure TS, no DOM); the Obsidian plugin (whynote
 - [x] 7. Build the local web UI (browse, filter by status/owner, stale badge, one-click copy button); verify it serves on localhost
 - [x] 8. Add adr-tools import/export; verify a sample adr-tools file round-trips
 - [x] 9. Write the README: install, run CLI/web UI, and how to wrap whynote-core as an Obsidian plugin
-- [ ] 10. Scaffold the Obsidian plugin package importing whynote-core; verify it builds and loads in a test vault
+- [x] 10. Scaffold the Obsidian plugin package importing whynote-core; verify it builds and loads in a test vault
