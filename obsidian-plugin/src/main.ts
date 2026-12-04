@@ -1,8 +1,6 @@
 import { Plugin, ItemView, WorkspaceLeaf, Notice, TFile, setIcon } from 'obsidian';
-import { initStorage, listNotes } from 'whynote-core/dist/storage.js';
-import { checkStaleness } from 'whynote-core/dist/staleness.js';
-import { formatSnippet } from 'whynote-core/dist/snippet.js';
-import type { WhyNote } from 'whynote-core/dist/model.js';
+import { initStorage, listNotes, checkStaleness, formatSnippet } from 'whynote-core';
+import type { WhyNote } from 'whynote-core';
 
 const VIEW_TYPE = 'whynote-sidebar';
 

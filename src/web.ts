@@ -6,8 +6,14 @@ import { listNotes } from './storage.js';
 import { checkStaleness } from './staleness.js';
 import { formatSnippet } from './snippet.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+function resolvePublicDir(): string {
+  try {
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    return path.join(here, '..', 'public');
+  } catch {
+    return path.join(process.cwd(), 'public');
+  }
+}
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -48,12 +54,12 @@ export function createServer(root: string): http.Server {
       }
 
       if (p === '/' || p === '/index.html') {
-        const html = await fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+        const html = await fs.readFile(path.join(resolvePublicDir(), 'index.html'), 'utf8');
         return send(res, 200, html, MIME['.html']);
       }
 
-      const file = path.join(PUBLIC_DIR, p.replace(/^\/+/, ''));
-      if (!file.startsWith(PUBLIC_DIR)) return send(res, 403, 'forbidden');
+      const file = path.join(resolvePublicDir(), p.replace(/^\/+/, ''));
+      if (!file.startsWith(resolvePublicDir())) return send(res, 403, 'forbidden');
       try {
         const data = await fs.readFile(file);
         const ext = path.extname(file);

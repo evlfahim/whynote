@@ -48,7 +48,7 @@ import {
   initStorage, listNotes, readNote, writeNote,
   checkStaleness, filterStale, formatSnippet,
   parseAdrFile, serializeAdr,
-} from 'whynote';
+} from 'whynote-core';
 ```
 
 - `initStorage(root)` / `listNotes(root)` / `readNote(root, id)` / `writeNote(root, note)` — storage

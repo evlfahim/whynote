@@ -78,7 +78,7 @@ Module._load = function (request, ...args) {
   assert.strictEqual(instance.views.length, 1, 'sidebar view registered');
 
   // Seed a note via whynote-core, then render the view.
-  const { writeNote } = require('whynote-core/dist/storage.js');
+  const { writeNote } = require('whynote-core');
   await writeNote(vault, {
     id: 'test-note', title: 'Test decision', choice: 'Use X', date: '2026-01-01',
     status: 'active', owner: 'alice', tags: [], body: 'Because reasons.',
