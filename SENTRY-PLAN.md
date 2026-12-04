@@ -28,7 +28,7 @@ TypeScript/Node (CLI + local web UI, plain HTML/CSS/JS served by a tiny Node ser
 Core logic lives in whynote-core (pure TS, no DOM); the Obsidian plugin (whynote-obsidian) imports it and renders notes/staleness in a sidebar view and command palette, reusing the same storage and copy logic
 
 ## Steps
-- [ ] 1. Set up the repo: npm init, TypeScript, vitest, .gitignore; run npm test to confirm the harness
+- [x] 1. Set up the repo: npm init, TypeScript, vitest, .gitignore; run npm test to confirm the harness
 - [ ] 2. Define the WhyNote model (choice, diff, issue, owner, date, status, tags) with a zod/JSON-schema validator and unit tests
 - [ ] 3. Implement local storage: read/write .whynote/notes/*.md with frontmatter; add round-trip tests
 - [ ] 4. Implement CLI init/add/list commands; verify with a sample note via CLI output
