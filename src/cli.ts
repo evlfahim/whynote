@@ -22,12 +22,77 @@ Usage:
   whynote stale [--threshold N] [--previous-owner O] [--issue-status S]
   whynote show <id>
   whynote copy <id> [--format markdown|plain]
-  whynote web [--port N]              Serve local web UI on localhost
+  whynote web [--port N] [--root DIR]  Serve local web UI on localhost
   whynote import <file.md>            Import an adr-tools markdown file into .whynote/notes/
   whynote export <id> [--out FILE]    Export a note as an adr-tools markdown file
   whynote --version
+  whynote <command> --help            Show help for a command
 `);
   process.exit(args[0] ? 1 : 0);
+}
+
+
+const COMMAND_HELP: Record<string, string> = {
+  init: `whynote init — initialize .whynote/ in the current directory
+
+Usage:
+  whynote init
+
+Creates .whynote/notes/ and .whynote/config.json in the current working directory.`,
+  add: `whynote add — add a new why-note
+
+Usage:
+  whynote add --title T --choice C --owner O [--id ID] [--diff D] [--issue U] [--date YYYY-MM-DD] [--status S] [--tags a,b] [--body B]
+
+Required: --title, --choice, --owner. Optional: --id (defaults to a slug of the title),
+--diff, --issue, --date (defaults to today), --status (defaults to active), --tags, --body.`,
+  list: `whynote list — list notes with staleness badges
+
+Usage:
+  whynote list [--status S] [--owner O]
+
+Shows each note's status, owner, date, age in days and a fresh/STALE badge with reasons.`,
+  stale: `whynote stale — list stale notes
+
+Usage:
+  whynote stale [--threshold N] [--previous-owner O] [--issue-status S]
+
+--threshold N: age threshold in days (default 90). --previous-owner O: flag notes whose owner changed.
+--issue-status S: flag notes whose linked issue is closed/stale.`,
+  show: `whynote show — print a note as a markdown snippet
+
+Usage:
+  whynote show <id>`,
+  copy: `whynote copy — print a note snippet to stdout (for pasting into PRs/docs)
+
+Usage:
+  whynote copy <id> [--format markdown|plain]`,
+  web: `whynote web — serve the local web UI on localhost
+
+Usage:
+  whynote web [--port N] [--root DIR]
+
+Serves the web UI for notes stored in --root (defaults to the current directory).
+Prints the resolved root and the URL before serving.`,
+  import: `whynote import — import an adr-tools markdown file
+
+Usage:
+  whynote import <file.md>
+
+Reads an adr-tools style markdown file and writes it as a note in .whynote/notes/.`,
+  export: `whynote export — export a note as an adr-tools markdown file
+
+Usage:
+  whynote export <id> [--out FILE]
+
+Writes the note as an adr-tools markdown file (default: <id>.adr.md).`,
+};
+
+function commandHelp(cmd: string): boolean {
+  const h = COMMAND_HELP[cmd];
+  if (!h) return false;
+  console.log(h);
+  return true;
 }
 
 function parseFlags(argv: string[]): { positional: string[]; flags: Record<string, string | true> } {
@@ -137,10 +202,20 @@ async function cmdCopy(argv: string[]) {
 async function cmdWeb(argv: string[]) {
   const { flags } = parseFlags(argv);
   const port = typeof flags.port === 'string' ? Number(flags.port) : 4173;
-  const server = await startWeb(process.cwd(), port);
+  const root = typeof flags.root === 'string' ? path.resolve(flags.root) : process.cwd();
+  try {
+    const st = await fs.stat(root);
+    if (!st.isDirectory()) throw new Error('not a directory');
+  } catch {
+    console.error(`error: root path does not exist or is not a directory: ${root}`);
+    process.exit(1);
+  }
+  const server = await startWeb(root, port);
   const addr = server.address();
   const p = typeof addr === 'object' && addr ? addr.port : port;
   console.log(`whynote web UI: http://127.0.0.1:${p}/`);
+  console.log(`serving notes from: ${root}`);
+  console.log(`cwd: ${process.cwd()}`);
   console.log('Press Ctrl+C to stop.');
 }
 
@@ -169,6 +244,7 @@ async function main() {
   const cmd = args[0];
   if (!cmd || cmd === '--help' || cmd === '-h') return usage();
   if (cmd === '--version' || cmd === '-v') { console.log(VERSION); return; }
+  if (args[1] === '--help' || args[1] === '-h') { if (commandHelp(cmd)) return; }
   if (cmd === 'init') return cmdInit();
   if (cmd === 'add') return cmdAdd(args.slice(1));
   if (cmd === 'list') return cmdList(args.slice(1));

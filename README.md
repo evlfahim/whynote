@@ -34,8 +34,12 @@ Notes live in `.whynote/notes/*.md` as markdown with YAML frontmatter (choice, d
 ## Local web UI
 
 ```bash
-whynote web [--port 4173]
+whynote web [--port 4173] [--root DIR]
 ```
+
+Prints the resolved root directory and the URL before serving. Use `--root DIR` to serve notes from a directory other than the current working directory.
+
+Every command supports `--help` (e.g. `whynote web --help`).
 
 Serves a dependency-free local UI on localhost: browse notes as cards, filter by status/owner/stale-only, see staleness badges and reasons, and one-click copy (markdown or plain text) or show.
 
